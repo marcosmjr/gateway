@@ -40,7 +40,7 @@ app.post('/cadastro', async (req, res) => {
         const resposta = await respostaApiCadastro.json();
         res.status(respostaApiCadastro.status).json(resposta)
     } catch (error) {
-        res.status(502).json({ mensagem: "Serviço de cadastro indisponível" });
+        res.status(502).json({ mensagem: "Serviço de cadastro indisponível", error });
     }
 });
 
