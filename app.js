@@ -25,8 +25,8 @@ app.post('/login', async (req, res) => {
         const resposta = await respostaApiLogin.json();
         permissao = resposta.permissao;
         res.status(respostaApiLogin.status).json(resposta);
-    } catch (erro) {
-        res.status(502).json({ mensagem: "Serviço de login indisponível", erro });
+    } catch (error) {
+        res.status(502).json({ mensagem: "Serviço de login indisponível", error });
     }
 });
 //Cadastra novo usuario
@@ -40,7 +40,7 @@ app.post('/cadastro', async (req, res) => {
         const resposta = await respostaApiCadastro.json();
         res.status(respostaApiCadastro.status).json(resposta)
     } catch (error) {
-        res.status(502).json({ mensagem: "Serviço de cadastro indisponível", respostaApiLogin });
+        res.status(502).json({ mensagem: "Serviço de cadastro indisponível", error });
     }
 });
 
@@ -77,7 +77,7 @@ app.post('/filmes', async (req, res) => {
         const resposta = await respostaApiCatalogo.json();
         return res.status(respostaApiCatalogo.status).json(resposta)
     } catch (error) {
-        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível", respostaApiCatalogo });
+        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível", error });
     }
 });
 
@@ -144,7 +144,7 @@ app.get('/filmes/:id', async (req, res) => {
         const resposta = await respostaApiCatalogo.json();
         return res.status(respostaApiCatalogo.status).json(resposta)
     } catch (error) {
-        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível" });
+        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível", error });
     }
 });
 
@@ -192,7 +192,7 @@ app.put('/filmes/:id', async (req, res) => {
         const resposta = await respostaApiCatalogo.json();
         return res.status(respostaApiCatalogo.status).json(resposta)
     } catch (error) {
-        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível" });
+        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível", error });
     }
 });
 
@@ -226,7 +226,7 @@ app.delete('/filmes/:id', async (req, res) => {
         const resposta = await respostaApiCatalogo.json();
         return res.status(respostaApiCatalogo.status).json(resposta);
     } catch (error) {
-        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível" });
+        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível", error });
     }
 });
 
