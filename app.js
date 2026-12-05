@@ -1,95 +1,236 @@
-const express = require('express');
-const cors = require('cors');
-const dns = require('node:dns');
-
-dns.setDefaultResultOrder('verbatim');
+import express from 'express';
+import cors from 'cors';
+import { ObjectId } from 'mongodb';
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = 3000;
 
 app.use(cors());
 app.use(express.json());
 
-// CONFIGURAÇÃO: URL base dos microsserviços (SEM /api/login no final)
-const SERVICO_LOGIN_BASE = process.env.URL_LOGIN || 'http://localhost:3002';
+const SERVICO_LOGIN = process.env.SERVICO_LOGIN || 'http://localhost:3001/api/v1/login';
+const SERVICO_PERMISSAO = process.env.SERVICO_PERMISSAO || 'http://localhost:3001/api/v1/permissao';
+const SERVICO_CADASTRO = process.env.SERVICO_CADASTRO || 'http://localhost:3002/api/v1/cadastro';
+const SERVICO_CATALOGO_FILMES = process.env.SERVICO_CATALOGO_FILMES || 'http://localhost:3003/api/v1/filmes'
 
-// ==========================================
-// ROTAS DE LOGIN E USUÁRIOS (Repassadas ao back-login)
-// ==========================================
-
-// 1. Login
-app.post('/api/login', async (req, res) => {
-   let resposta = [];
+let permissao = [];
+//Login do usuario
+app.post('/login', async (req, res) => {
     try {
-         resposta = await fetch(`${SERVICO_LOGIN_BASE}/api/login`, {
+        const respostaApiLogin = await fetch(SERVICO_LOGIN, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(req.body)
         });
-
-        const dados = await resposta.json();
-        res.status(resposta.status).json(dados);
-    } catch (error) {
-        console.error('Erro no serviço de login:', error);
-        res.status(502).json({ erro: 'Serviço de Login indisponível', resposta });
+        const resposta = await respostaApiLogin.json();
+        permissao = resposta.permissao;
+        res.status(respostaApiLogin.status).json(resposta);
+    } catch (erro) {
+        res.status(502).json({ mensagem: "Serviço de login indisponível", erro });
     }
 });
-
-// 2. Recuperar senha
-app.post('/api/login/recuperar-senha', async (req, res) => {
+//Cadastra novo usuario
+app.post('/cadastro', async (req, res) => {
     try {
-        const resposta = await fetch(`${SERVICO_LOGIN_BASE}/api/login/recuperar-senha`, {
+        const respostaApiCadastro = await fetch(SERVICO_CADASTRO, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(req.body)
         });
-
-        const dados = await resposta.json();
-        res.status(resposta.status).json(dados);
+        const resposta = await respostaApiCadastro.json();
+        res.status(respostaApiCadastro.status).json(resposta)
     } catch (error) {
-        console.error('Erro ao recuperar senha:', error);
-        res.status(502).json({ erro: 'Serviço de Login indisponível' });
+        res.status(502).json({ mensagem: "Serviço de cadastro indisponível" });
     }
 });
 
-// 3. Cadastrar usuário
-app.post('/api/usuarios', async (req, res) => {
-   let resposta
+
+//Api catalogo de filmes
+
+//Cadastra filmes
+app.post('/filmes', async (req, res) => {
+    let respostaApiCatalogo = {};
     try {
-        resposta = await fetch(`${SERVICO_LOGIN_BASE}/api/usuarios`, {
+
+        const respostaApiPermissao = await fetch(SERVICO_PERMISSAO,
+            {
+                method: "GET",
+                headers: { "Content-Type": "application/json" },
+
+            }
+        );
+        const respostaApiPermissaoJson = await respostaApiPermissao.json();
+
+        const hashPermissao = permissao.permissao;
+        const hashResposta = respostaApiPermissaoJson.permissao[permissao.indice].permissao;
+
+
+        if (hashResposta !== hashPermissao) {
+            return res.status(401).json({ mensagem: "Não autorizado" });
+        }
+
+        respostaApiCatalogo = await fetch(SERVICO_CATALOGO_FILMES, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(req.body)
         });
-
-       console.log(resposta);
-
-        const dados = await resposta.json();
-        res.status(resposta.status).json(dados);
+        const resposta = await respostaApiCatalogo.json();
+        return res.status(respostaApiCatalogo.status).json(resposta)
     } catch (error) {
-        console.error('Erro ao cadastrar usuário:', error);
-        res.status(502).json({ erro: 'Serviço de Usuários indisponível', resposta });
+        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível", respostaApiCatalogo });
     }
 });
 
-// 4. Deletar usuário
-app.delete('/api/usuarios/:id', async (req, res) => {
+//Busca todos os filmes
+app.get('/filmes', async (req, res) => {
     try {
-        const { id } = req.params;
-        const resposta = await fetch(`${SERVICO_LOGIN_BASE}/api/usuarios/${id}`, {
-            method: 'DELETE'
-        });
 
-        const dados = await resposta.json();
-        res.status(resposta.status).json(dados);
+        const respostaApiPermissao = await fetch(SERVICO_PERMISSAO,
+            {
+                method: "GET",
+                headers: { "Content-Type": "application/json" },
+
+            }
+        );
+        const respostaApiPermissaoJson = await respostaApiPermissao.json();
+
+        const hashPermissao = permissao.permissao;
+        const hashResposta = respostaApiPermissaoJson.permissao[permissao.indice].permissao;
+
+
+        if (hashResposta !== hashPermissao) {
+            return res.status(401).json({ mensagem: "Não autorizado" });
+        }
+
+        const respostaApiCatalogo = await fetch(SERVICO_CATALOGO_FILMES, {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' },
+        });
+        const resposta = await respostaApiCatalogo.json();
+        return res.status(respostaApiCatalogo.status).json(resposta)
     } catch (error) {
-        console.error('Erro ao deletar usuário:', error);
-        res.status(502).json({ erro: 'Serviço de Usuários indisponível' });
+        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível" });
     }
 });
 
-// Inicialização do Servidor
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`API Gateway rodando na porta ${PORT}`);
-    console.log(`Apontando para o serviço de usuários em: ${SERVICO_LOGIN_BASE}`);
+//Busca filme por id
+app.get('/filmes/:id', async (req, res) => {
+    try {
+        const id = new ObjectId(req.params.id);
+
+        const respostaApiPermissao = await fetch(SERVICO_PERMISSAO,
+            {
+                method: "GET",
+                headers: { "Content-Type": "application/json" },
+
+            }
+        );
+        const respostaApiPermissaoJson = await respostaApiPermissao.json();
+
+        const hashPermissao = permissao.permissao;
+        const hashResposta = respostaApiPermissaoJson.permissao[permissao.indice].permissao;
+
+
+        if (hashResposta !== hashPermissao) {
+            return res.status(401).json({ mensagem: "Não autorizado" });
+        }
+
+        const respostaApiCatalogo = await fetch(SERVICO_CATALOGO_FILMES + "/" + id,
+            {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+        const resposta = await respostaApiCatalogo.json();
+        return res.status(respostaApiCatalogo.status).json(resposta)
+    } catch (error) {
+        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível" });
+    }
 });
+
+//Atualiza filmes por id
+app.put('/filmes/:id', async (req, res) => {
+    try {
+        const id = new ObjectId(req.params.id);
+
+
+        const respostaApiPermissao = await fetch(SERVICO_PERMISSAO,
+            {
+                method: "GET",
+                headers: { "Content-Type": "application/json" },
+
+            }
+        );
+        const respostaApiPermissaoJson = await respostaApiPermissao.json();
+
+        const hashPermissao = permissao.permissao;
+        const hashResposta = respostaApiPermissaoJson.permissao[permissao.indice].permissao;
+
+
+        if (hashResposta !== hashPermissao) {
+            return res.status(401).json({ mensagem: "Não autorizado" });
+        }
+
+        const camposParaAtualizar = {};
+        const dados = req.body;
+
+        for (const [chave, valor] of Object.entries(dados)) {
+            if (valor !== null && valor !== undefined && valor !== "") {
+                camposParaAtualizar[chave] = valor;
+            } else {
+                continue;
+            }
+        }
+
+        const respostaApiCatalogo = await fetch(SERVICO_CATALOGO_FILMES + "/" + id,
+            {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(camposParaAtualizar)
+            });
+
+        const resposta = await respostaApiCatalogo.json();
+        return res.status(respostaApiCatalogo.status).json(resposta)
+    } catch (error) {
+        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível" });
+    }
+});
+
+app.delete('/filmes/:id', async (req, res) => {
+    try {
+        const id = new ObjectId(req.params.id);
+
+        const respostaApiPermissao = await fetch(SERVICO_PERMISSAO,
+            {
+                method: "GET",
+                headers: { "Content-Type": "application/json" },
+
+            }
+        );
+        const respostaApiPermissaoJson = await respostaApiPermissao.json();
+
+        const hashPermissao = permissao.permissao;
+        const hashResposta = respostaApiPermissaoJson.permissao[permissao.indice].permissao;
+
+
+        if (hashResposta !== hashPermissao) {
+            return res.status(401).json({ mensagem: "Não autorizado" });
+        }
+
+        const respostaApiCatalogo = await fetch(SERVICO_CATALOGO_FILMES + "/" + id,
+            {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+        const resposta = await respostaApiCatalogo.json();
+        return res.status(respostaApiCatalogo.status).json(resposta);
+    } catch (error) {
+        return res.status(502).json({ mensagem: "Serviço de cadastro de filmes indisponível" });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`Getway ativo na porta ${PORT}`)
+});
+
