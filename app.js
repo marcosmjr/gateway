@@ -10,7 +10,7 @@ app.use(express.json());
 
 const SERVICO_LOGIN = process.env.SERVICO_LOGIN || 'http://localhost:3001/api/v1/login';
 const SERVICO_PERMISSAO = process.env.SERVICO_PERMISSAO || 'http://localhost:3001/api/v1/permissao';
-const SERVICO_CADASTRO = process.env.SERVICO_CADASTRO || 'http://back-login.railway.internal:3002/api/v1/cadastro';
+const SERVICO_CADASTRO = process.env.SERVICO_CADASTRO || 'http://localhost:3002/api/v1/cadastro';
 const SERVICO_CATALOGO_FILMES = process.env.SERVICO_CATALOGO_FILMES || 'http://localhost:3003/api/v1/filmes'
 
 let permissao = [];
