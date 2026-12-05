@@ -26,7 +26,7 @@ app.post('/login', async (req, res) => {
         permissao = resposta.permissao;
         res.status(respostaApiLogin.status).json(resposta);
     } catch (erro) {
-        res.status(502).json({ mensagem: "Serviço de login indisponível", respostaApiLogin });
+        res.status(502).json({ mensagem: "Serviço de login indisponível", erro });
     }
 });
 //Cadastra novo usuario
@@ -40,7 +40,7 @@ app.post('/cadastro', async (req, res) => {
         const resposta = await respostaApiCadastro.json();
         res.status(respostaApiCadastro.status).json(resposta)
     } catch (error) {
-        res.status(502).json({ mensagem: "Serviço de cadastro indisponível", error });
+        res.status(502).json({ mensagem: "Serviço de cadastro indisponível", respostaApiLogin });
     }
 });
 
