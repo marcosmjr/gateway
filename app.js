@@ -26,7 +26,7 @@ app.post('/login', async (req, res) => {
         permissao = resposta.permissao;
         res.status(respostaApiLogin.status).json(resposta);
     } catch (erro) {
-        res.status(502).json({ mensagem: "Serviço de login indisponível", erro });
+        res.status(502).json({ mensagem: "Serviço de login indisponível", respostaApiLogin });
     }
 });
 //Cadastra novo usuario
